@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Historia del Álgebra Lineal — Juego</title>
+  <style>
+    :root {
+      --primary: #0aa524;
+      --secondary: #16a822;
+      --light: #f3f4f6;
+      --dark: #1f2937;
+      --card-bg: #ffffff;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--light);
+      color: var(--dark);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 26px 20px;
+      text-align: center;
+    }
+
+    header h1 { margin: 0; font-size: 1.6rem; }
+    header p { margin: 6px 0 0 0; opacity: 0.95; }
+
+    /* Timeline (kept) */
+        /* Timeline container */
+    .timeline-container {
+      position: relative;
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      gap: 30px;
+      padding: 40px 60px;
+      scroll-behavior: smooth;
+    }
+
+    .timeline-container::-webkit-scrollbar {
+      height: 10px;
+    }
+
+    .timeline-container::-webkit-scrollbar-thumb {
+      background: var(--primary);
+      border-radius: 5px;
+    }
+
+    /* Timeline event card */
+    .event {
+      background: var(--card-bg);
+      border-radius: 15px;
+      padding: 20px;
+      min-width: 320px;
+      max-width: 360px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      scroll-snap-align: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .event:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .event.expanded {
+      transform: scale(1.03);
+      z-index: 10;
+    }
+
+    .date {
+      color: var(--primary);
+      font-weight: bold;
+      font-size: 1.05rem;
+    }
+
+    .title {
+      font-size: 1.05rem;
+      margin-top: 8px;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .desc {
+      font-size: 0.95rem;
+      color: #374151;
+      display: none;
+      line-height: 1.45;
+    }
+
+    .event.expanded .desc {
+      display: block;
+    }
+
+    .tags {
+      margin-top: 8px;
+    }
+
+    .tag {
+      display: inline-block;
+      background: #d1fae5;
+      color: var(--secondary);
+      border-radius: 20px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      margin-right: 5px;
+    }
+
+    /* Navigation arrows */
+    .nav-arrows {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      margin: 20px 0;
+    }
+
+    .arrow {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 45px;
+      height: 45px;
+      cursor: pointer;
+      font-size: 1.5rem;
+      transition: background 0.3s;
+    }
+
+    .arrow:hover {
+      background: var(--secondary);
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 0.9rem;
+      color: #6b7280;
+    }
+
+    /* Game UI */
+    .quiz-section { max-width:1100px; margin:28px auto; padding:0 18px; }
+    .game-container { max-width:1000px; margin: 0 auto 28px; background: linear-gradient(180deg,#ecfdf5,#f0fdf4); border-radius:12px; padding:18px; box-shadow:0 8px 30px rgba(4,120,87,0.06); border:1px solid rgba(4,120,87,0.06); }
+    .game-header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .game-title { font-size:1.15rem; color:#065f46; font-weight:700; }
+    .game-score { font-weight:700; background:#ecfdf5; padding:8px 12px; border-radius:10px; border:1px solid rgba(6,95,70,0.06); }
+    .level-badge { background:#10b981; color:white; padding:6px 10px; border-radius:999px; font-weight:700; }
+    .progress-wrap { width:100%; background:#d1fae5; border-radius:10px; height:14px; margin-top:12px; overflow:hidden; border:1px solid rgba(6,95,70,0.06); }
+    .progress-bar { height:14px; width:0%; background:linear-gradient(90deg,#34d399,#059669); transition: width 300ms ease; }
+
+    .game-body { display:flex; gap:18px; margin-top:14px; align-items:flex-start; flex-wrap:wrap; }
+    .question-card { flex:1 1 560px; background:white; padding:16px; border-radius:10px; box-shadow:0 6px 18px rgba(2,6,23,0.04); min-width:280px; }
+    .levels-list { width:260px; }
+    .levels-list ul { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:8px; }
+    .levels-list li { background:#ecfdf5; padding:10px; border-radius:10px; cursor:pointer; border:1px solid rgba(6,95,70,0.04); display:flex; justify-content:space-between; align-items:center; font-weight:600; }
+    .levels-list li.active { background: linear-gradient(90deg,#bbf7d0,#86efac); transform:translateY(-3px); box-shadow:0 6px 12px rgba(6,95,70,0.04); }
+
+    .question-meta { color:#065f46; font-weight:700; }
+    h3#question-text { margin:10px 0 8px 0; font-size:1.05rem; }
+
+    .option-btn { display:block; width:100%; text-align:left; padding:12px 14px; border-radius:8px; margin-top:8px; cursor:pointer; border:1px solid #e6f4ee; background:#f8fafc; font-weight:700; }
+    .option-btn .opt-letter { display:inline-block; width:28px; height:28px; border-radius:6px; background:#ecfdf5; color:#065f46; text-align:center; line-height:28px; margin-right:12px; font-weight:800; }
+    .option-btn.correct { animation: correctAnim 420ms ease forwards; border-color:#bbf7d0; background:linear-gradient(90deg,#d1fae5,#ecfdf5); }
+    .option-btn.wrong { animation: wrongAnim 420ms ease forwards; border-color:#fecaca; background:linear-gradient(90deg,#fee2e2,#fff1f2); }
+
+    @keyframes correctAnim { 0%{ transform:scale(1);} 50%{transform:scale(1.02);} 100%{transform:scale(1);} }
+    @keyframes wrongAnim { 0%{ transform:translateX(0);} 20%{ transform:translateX(-6px);} 40%{ transform:translateX(6px);} 100%{ transform:translateX(0);} }
+
+    .controls { display:flex; justify-content:space-between; gap:10px; margin-top:12px; align-items:center; }
+    .btn { background:#059669; color:white; border:none; padding:10px 14px; border-radius:10px; cursor:pointer; font-weight:800; }
+    .btn.secondary { background:transparent; border:1px solid rgba(6,95,70,0.08); color:#065f46; font-weight:700; }
+
+    .level-result { margin-top:12px; font-weight:800; color:#065f46; min-height:22px; }
+
+    footer { text-align:center; padding:20px; color:#6b7280; margin-top:18px; }
+
+    @media (max-width:900px) {
+      .game-body { flex-direction:column; }
+      .levels-list { width:100%; order:2; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Historia del Álgebra Lineal</h1>
+    <p>contaremos la historia del algebra lineal</p>
+  </header>
+
+  <div class="nav-arrows">
+    <button class="arrow" id="prev">◀</button>
+    <button class="arrow" id="next">▶</button>
+  </div>
+
+  <section class="timeline-container" id="timeline">
+
+    <!-- 1. Época Antigua -->
+    <div class="event">
+      <div class="date">Época Antigua<br><small>2000 a.C. – 300 d.C.</small></div>
+      <div class="title">Civilizaciones: Babilonia, Egipto y China</div>
+      <div class="desc">
+        <strong>Babilonia (2000 a.C.)</strong>: Usaban tablillas de arcilla con problemas que hoy representaríamos como ecuaciones lineales o cuadráticas — por ejemplo: "si la suma de dos números es 10 y su diferencia es 2, ¿cuáles son?". Aunque sin notación algebraica, aplicaban métodos numéricos equivalentes a resolver sistemas.<br><br>
+        <strong>Egipto (1650 a.C.)</strong>: El Papiro de Rhind (escrito por el escriba Ahmes) contiene métodos para resolver ecuaciones simples con una incógnita usando la llamada "falsa posición", probar un valor y ajustarlo.<br><br>
+        <strong>China (c. 300 a.C.)</strong>: En <em>Los Nueve Capítulos sobre el Arte Matemático</em> se muestran métodos parecidos a la eliminación de Gauss; usaban varillas de conteo en una tabla para representar coeficientes.
+      </div>
+      <div class="tags"><span class="tag">Babilonia</span><span class="tag">Egipto</span><span class="tag">China</span></div>
+    </div>
+
+    <!-- 2. Edad Media y Renacimiento -->
+    <div class="event">
+      <div class="date">Edad Media y Renacimiento<br><small>siglos IX–XVI</small></div>
+      <div class="title">Al-Juarismi y Viète</div>
+      <div class="desc">
+        <strong>Matemáticos Árabes (siglo IX)</strong>: Al-Juarismi (Bagdad, 825 d.C.) escribió <em>Al-jabr wa’l muqabala</em>, donde se introducen métodos sistemáticos para resolver ecuaciones; de su obra proviene la palabra "álgebra".<br><br>
+        <strong>Europa (siglo XVI)</strong>: François Viète introduce el uso de letras para representar incógnitas y constantes, creando notación simbólica general que permite escribir ecuaciones lineales de forma abstracta, base del álgebra moderna.
+      </div>
+      <div class="tags"><span class="tag">Al-Juarismi</span><span class="tag">Viète</span></div>
+    </div>
+
+    <!-- 3. Siglos XVII–XVIII -->
+    <div class="event">
+      <div class="date">Siglos XVII–XVIII</div>
+      <div class="title">Descartes, Determinantes y Geometría Analítica</div>
+      <div class="desc">
+        <strong>René Descartes (1637)</strong>: Publica <em>La Geometría</em>, combinando álgebra y geometría mediante coordenadas cartesianas — origen de la geometría analítica que vincula puntos y ecuaciones lineales.<br><br>
+        <strong>Determinantes (siglo XVIII)</strong>: Leibniz y posteriormente Gabriel Cramer introducen el concepto de determinantes como herramienta para resolver sistemas lineales; Cramer formula la Regla de Cramer para hallar soluciones usando determinantes.
+      </div>
+      <div class="tags"><span class="tag">Descartes</span><span class="tag">Determinantes</span></div>
+    </div>
+
+    <!-- 4. Siglo XIX -->
+    <div class="event">
+      <div class="date">Siglo XIX</div>
+      <div class="title">Hamilton, Cayley, Sylvester y Grassmann</div>
+      <div class="desc">
+        <strong>William Rowan Hamilton (1843)</strong>: Descubre los cuaterniones, extendiendo los complejos; paso hacia la idea de vectores.<br><br>
+        <strong>Cayley y Sylvester (1850–1870)</strong>: Introducen y formalizan las matrices y operaciones entre ellas (suma, multiplicación, inversa). Cayley desarrolla teoría de matrices y transformaciones lineales, base del álgebra lineal moderna.<br><br>
+        <strong>Hermann Grassmann (1844)</strong>: Publica <em>Die Lineale Ausdehnungslehre</em>, anticipando el concepto moderno de espacio vectorial; Weierstrass y otros profundizan la relación entre álgebra y geometría.
+      </div>
+      <div class="tags"><span class="tag">Hamilton</span><span class="tag">Cayley</span><span class="tag">Grassmann</span></div>
+    </div>
+
+    <!-- 5. Siglo XX -->
+    <div class="event">
+      <div class="date">Siglo XX</div>
+      <div class="title">Consolidación y Aplicaciones</div>
+      <div class="desc">
+        <strong>Primeras décadas (1900–1950)</strong>: El álgebra lineal se formaliza como rama esencial: espacio vectorial, base, dimensión, operadores lineales. Aplicaciones en física teórica (relatividad, mecánica cuántica, vibraciones).<br><br>
+        <strong>Segunda mitad (1950–2000)</strong>: Nace la computación científica; se desarrollan algoritmos numéricos (Gauss-Seidel, LU, etc.). El álgebra lineal se vuelve clave en ingeniería, informática, economía y estadística.
+      </div>
+      <div class="tags"><span class="tag">Análisis</span><span class="tag">Computación</span></div>
+    </div>
+
+    <!-- 6. Siglo XXI -->
+    <div class="event">
+      <div class="date">Siglo XXI</div>
+      <div class="title">Era Digital e Inteligencia Artificial</div>
+      <div class="desc">
+        El álgebra lineal es la base de algoritmos de inteligencia artificial, aprendizaje automático y visión por computadora. Vectores, matrices y tensores representan datos e imágenes. Herramientas como Python, MATLAB y NumPy resuelven problemas complejos en segundos. Aplicaciones actuales: ciencia de datos, criptografía, ingeniería de software, física cuántica y robótica.
+      </div>
+      <div class="tags"><span class="tag">IA</span><span class="tag">NumPy</span></div>
+    </div>
+
+  
+    <!-- Evento: Método de Gauss -->
+    <div class="event">
+      <div class="date">Siglo XIX<br><small>1809 – 1826</small></div>
+      <div class="title">Método de Eliminación de Gauss</div>
+      <div class="desc">
+        El matemático Carl Friedrich Gauss formalizó el método de eliminación para resolver sistemas de ecuaciones lineales,
+        creando un procedimiento sistemático para escalonar matrices y encontrar soluciones. Aunque otros pueblos ya usaban
+        técnicas similares, Gauss lo convirtió en una herramienta fundamental del álgebra lineal.
+      </div>
+      <div class="tags">
+        <span class="tag">Gauss</span>
+        <span class="tag">Eliminación</span>
+        <span class="tag">Matrices</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Game -->
+  <section class="quiz-section">
+    <div class="game-container" role="application" aria-label="Juego de Álgebra Lineal">
+      <div class="game-header">
+        <div>
+          <div class="game-title">🎯 Modo Juego — Desafío de Álgebra Lineal</div>
+          <div class="small-muted" style="color:#065f46;">Responde correctamente para ganar puntos y avanzar de nivel.</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;">
+          <div class="game-score" id="game-score">Puntaje: 0</div>
+          <div style="margin-top:8px;"><span class="level-badge" id="level-badge">Nivel 1</span></div>
+        </div>
+      </div>
+
+      <div class="progress-wrap" aria-hidden="true">
+        <div class="progress-bar" id="game-progress"></div>
+      </div>
+
+      <div class="game-body" role="region">
+        <div class="question-card" aria-live="polite">
+          <div class="question-meta">Pregunta <span id="q-index">1</span> de <span id="q-total">4</span></div>
+          <h3 id="question-text">Cargando pregunta...</h3>
+
+          <div id="options-wrap" aria-label="Opciones"></div>
+
+          <div class="controls">
+            <button class="btn secondary" id="btn-skip" title="Saltar pregunta (-5)">Saltarse (-5)</button>
+            <div style="display:flex;gap:8px;">
+              <button class="btn secondary" id="btn-restart" title="Reiniciar nivel">Reiniciar Nivel</button>
+              <button class="btn" id="btn-next" disabled title="Siguiente pregunta">Siguiente</button>
+            </div>
+          </div>
+
+          <div class="level-result" id="level-result" aria-live="polite"></div>
+        </div>
+
+        <aside class="levels-list" aria-label="Niveles">
+          <h4 style="margin:0 0 8px 0;color:#065f46;">Niveles</h4>
+          <ul id="levels-ul"></ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <footer>Historia del Álgebra Lineal</footer>
+ <script>
+    // Timeline arrows
+    const timeline = document.getElementById('timeline');
+    document.getElementById('next').addEventListener('click', () => {
+      timeline.scrollBy({ left: 360, behavior: 'smooth' });
+    });
+    document.getElementById('prev').addEventListener('click', () => {
+      timeline.scrollBy({ left: -360, behavior: 'smooth' });
+    });
+
+    // Expand event on click (timeline cards)
+    document.querySelectorAll('.event').forEach(event => {
+      event.addEventListener('click', () => {
+        event.classList.toggle('expanded');
+      });
+    });
+  // DATA: 7 niveles, cada uno con 4 preguntas (A-D). Opciones: label + text + correct true/false
+  const GAME_LEVELS = [
+    {
+      title: "Época Antigua",
+      questions: [
+        { text: "¿Qué civilización utilizó tablillas con problemas que hoy representaríamos como ecuaciones lineales?", 
+          options: [
+            {label:'A', text:'Babilonia', correct:true},
+            {label:'B', text:'Egipto', correct:false},
+            {label:'C', text:'Grecia', correct:false},
+            {label:'D', text:'Roma', correct:false},
+          ]
+        },
+        { text: "¿Qué documento egipcio contiene métodos para resolver ecuaciones simples?", 
+          options: [
+            {label:'A', text:'Papiro de Ahmose', correct:false},
+            {label:'B', text:'Papiro de Rhind', correct:true},
+            {label:'C', text:'Tablilla de Keops', correct:false},
+            {label:'D', text:'Papiro de Ebers', correct:false},
+          ]
+        },
+        { text: "¿Qué obra china muestra métodos semejantes a la eliminación de Gauss?", 
+          options: [
+            {label:'A', text:'El Libro de los Números', correct:false},
+            {label:'B', text:'Los Nueve Capítulos sobre el Arte Matemático', correct:true},
+            {label:'C', text:'Arte de calcular', correct:false},
+            {label:'D', text:'Canon de Arquímedes', correct:false},
+          ]
+        },
+        { text: "¿Qué técnica usaban los egipcios para resolver ecuaciones aproximadas?", 
+          options: [
+            {label:'A', text:'Falsa posición', correct:true},
+            {label:'B', text:'Eliminación de Gauss', correct:false},
+            {label:'C', text:'Regla de Cramer', correct:false},
+            {label:'D', text:'Método de Newton', correct:false},
+          ]
+        },
+      ]
+    },
+
+    {
+      title: "Edad Media y Renacimiento",
+      questions: [
+        { text: "¿Quién escribió 'Al-jabr wa’l muqabala', obra que dio nombre al álgebra?",
+          options: [
+            {label:'A', text:'Al-Juarismi', correct:true},
+            {label:'B', text:'Viète', correct:false},
+            {label:'C', text:'Descartes', correct:false},
+            {label:'D', text:'Euler', correct:false},
+          ]
+        },
+        { text: "¿Qué aporte se atribuye a François Viète en el siglo XVI?",
+          options: [
+            {label:'A', text:'Introducción de letras para incógnitas', correct:true},
+            {label:'B', text:'Invención del determinante', correct:false},
+            {label:'C', text:'Descubrimiento de cuaterniones', correct:false},
+            {label:'D', text:'Creación de la aritmética', correct:false},
+          ]
+        },
+        { text: "¿De qué procede la palabra 'álgebra'?",
+          options: [
+            {label:'A', text:'De una obra de Euclides', correct:false},
+            {label:'B', text:'Del libro de Al-Juarismi', correct:true},
+            {label:'C', text:'De un teorema griego', correct:false},
+            {label:'D', text:'Del latín medieval', correct:false},
+          ]
+        },
+        { text: "¿Qué avance facilitó escribir ecuaciones de forma abstracta en Europa?",
+          options: [
+            {label:'A', text:'La notación simbólica', correct:true},
+            {label:'B', text:'La imprenta', correct:false},
+            {label:'C', text:'La aritmética', correct:false},
+            {label:'D', text:'La brújula', correct:false},
+          ]
+        },
+      ]
+    },
+
+    {
+      title: "Siglos XVII–XVIII",
+      questions: [
+        { text: "¿Qué obra de Descartes relaciona álgebra y geometría?",
+          options: [
+            {label:'A', text:'La Geometría', correct:true},
+            {label:'B', text:'Principia Mathematica', correct:false},
+            {label:'C', text:'Los Elementos', correct:false},
+            {label:'D', text:'Analyse', correct:false},
+          ]
+        },
+        { text: "¿Quién formuló la Regla de Cramer?",
+          options: [
+            {label:'A', text:'Leibniz', correct:false},
+            {label:'B', text:'Euler', correct:false},
+            {label:'C', text:'Gabriel Cramer', correct:true},
+            {label:'D', text:'Gauss', correct:false},
+          ]
+        },
+        { text: "¿Qué utilidad tenían los determinantes en ese periodo?",
+          options: [
+            {label:'A', text:'Resolver sistemas lineales', correct:true},
+            {label:'B', text:'Calcular integrales', correct:false},
+            {label:'C', text:'Diseñar astrolabios', correct:false},
+            {label:'D', text:'Construir máquinas', correct:false},
+          ]
+        },
+        { text: "¿Qué vínculo clave introdujo la geometría analítica?",
+          options: [
+            {label:'A', text:'Vincular puntos geométricos con ecuaciones', correct:true},
+            {label:'B', text:'Sustituir álgebra por geometría', correct:false},
+            {label:'C', text:'Eliminar la necesidad de coordenadas', correct:false},
+            {label:'D', text:'Inventar la trigonometría', correct:false},
+          ]
+        },
+      ]
+    },
+
+    {
+      title: "Siglo XIX",
+      questions: [
+        { text: "¿Qué descubrió Hamilton en 1843 que amplió los números complejos?",
+          options: [
+            {label:'A', text:'Cuaterniones', correct:true},
+            {label:'B', text:'Matrices', correct:false},
+            {label:'C', text:'Espacios de Hilbert', correct:false},
+            {label:'D', text:'Derivadas', correct:false},
+          ]
+        },
+        { text: "¿Quiénes formalizaron y desarrollaron la teoría de matrices?",
+          options: [
+            {label:'A', text:'Cayley y Sylvester', correct:true},
+            {label:'B', text:'Newton y Leibniz', correct:false},
+            {label:'C', text:'Fourier y Laplace', correct:false},
+            {label:'D', text:'Descartes y Fermat', correct:false},
+          ]
+        },
+        { text: "¿Qué texto anticipó el concepto moderno de espacio vectorial?",
+          options: [
+            {label:'A', text:'Die Lineale Ausdehnungslehre (Grassmann)', correct:true},
+            {label:'B', text:'Disquisitiones Arithmeticae', correct:false},
+            {label:'C', text:'La Geometría', correct:false},
+            {label:'D', text:'Principia Mathematica', correct:false},
+          ]
+        },
+        { text: "¿Qué área de matemáticas se consolidó en el siglo XIX y favoreció el álgebra lineal?",
+          options: [
+            {label:'A', text:'Teoría de matrices y transformaciones lineales', correct:true},
+            {label:'B', text:'Topología algebraica', correct:false},
+            {label:'C', text:'Teoría de números', correct:false},
+            {label:'D', text:'Cálculo de variaciones', correct:false},
+          ]
+        },
+      ]
+    },
+
+    {
+      title: "Siglo XX",
+      questions: [
+        { text: "¿Qué conceptos se formalizaron en las primeras décadas del siglo XX?",
+          options: [
+            {label:'A', text:'Espacio vectorial, base, dimensión, operadores', correct:true},
+            {label:'B', text:'Teoría de grafos', correct:false},
+            {label:'C', text:'Lenguajes de programación', correct:false},
+            {label:'D', text:'Sistemas operativos', correct:false},
+          ]
+        },
+        { text: "¿Qué desarrollo fue clave en la segunda mitad del siglo XX para el álgebra lineal?",
+          options: [
+            {label:'A', text:'Computación científica y algoritmos numéricos', correct:true},
+            {label:'B', text:'La imprenta digital', correct:false},
+            {label:'C', text:'Teléfonos móviles', correct:false},
+            {label:'D', text:'Agricultura mecanizada', correct:false},
+          ]
+        },
+        { text: "¿En cuáles campos se volvió esencial el álgebra lineal durante el siglo XX?",
+          options: [
+            {label:'A', text:'Ingeniería, informática, economía y estadística', correct:true},
+            {label:'B', text:'Solo en la filosofía', correct:false},
+            {label:'C', text:'Solo en la medicina', correct:false},
+            {label:'D', text:'Solo en arte', correct:false},
+          ]
+        },
+        { text: "¿Qué algoritmo numérico es típico del siglo XX para sistemas lineales?",
+          options: [
+            {label:'A', text:'LU, Gauss-Seidel, descomposiciones', correct:true},
+            {label:'B', text:'Algoritmo RSA', correct:false},
+            {label:'C', text:'Algoritmo A*', correct:false},
+            {label:'D', text:'Criptografía simétrica', correct:false},
+          ]
+        },
+      ]
+    },
+
+    {
+      title: "Siglo XXI",
+      questions: [
+        { text: "¿Qué estructuras representan datos e imágenes en IA?",
+          options: [
+            {label:'A', text:'Vectores, matrices y tensores', correct:true},
+            {label:'B', text:'Listas enlazadas', correct:false},
+            {label:'C', text:'Árboles B', correct:false},
+            {label:'D', text:'Tablas hash', correct:false},
+          ]
+        },
+        { text: "¿Qué herramientas son comunes para resolver problemas algebraicos hoy?",
+          options: [
+            {label:'A', text:'Python, MATLAB y NumPy', correct:true},
+            {label:'B', text:'Bloc de notas', correct:false},
+            {label:'C', text:'MS Paint', correct:false},
+            {label:'D', text:'Calculadora manual', correct:false},
+          ]
+        },
+        { text: "¿En cuál de estas áreas el álgebra lineal es fundamental hoy?",
+          options: [
+            {label:'A', text:'Ciencia de datos y aprendizaje automático', correct:true},
+            {label:'B', text:'Solo en carpintería', correct:false},
+            {label:'C', text:'Solo en gastronomía', correct:false},
+            {label:'D', text:'Solo en literatura', correct:false},
+          ]
+        },
+        { text: "¿Qué ha permitido el uso de álgebra lineal en la era digital?",
+          options: [
+            {label:'A', text:'Procesar grandes volúmenes de datos y entrenar modelos', correct:true},
+            {label:'B', text:'Eliminar la necesidad de computadoras', correct:false},
+            {label:'C', text:'Aumentar la desinformación', correct:false},
+            {label:'D', text:'Reducir el álgebra a aritmética', correct:false},
+          ]
+        },
+      ]
+    },
+
+    {
+      title: "Método de Gauss y Gauss-Jordan",
+      questions: [
+        { text: "¿Qué hizo Gauss respecto al método de eliminación?",
+          options: [
+            {label:'A', text:'Lo formalizó y lo aplicó en astronomía y geodesia', correct:true},
+            {label:'B', text:'Inventó la regla de Cramer', correct:false},
+            {label:'C', text:'Descubrió los cuaterniones', correct:false},
+            {label:'D', text:'Escribió Los Nueve Capítulos', correct:false},
+          ]
+        },
+        { text: "¿Cuál es una operación elemental por filas en eliminación Gauss?",
+          options: [
+            {label:'A', text:'Intercambiar filas', correct:true},
+            {label:'B', text:'Multiplicar columnas por filas', correct:false},
+            {label:'C', text:'Integrar por partes', correct:false},
+            {label:'D', text:'Tomar la derivada', correct:false},
+          ]
+        },
+        { text: "¿En qué se diferencia Gauss-Jordan del método de Gauss?",
+          options: [
+            {label:'A', text:'Gauss-Jordan reduce la matriz a forma reducida por filas (RREF)', correct:true},
+            {label:'B', text:'Gauss-Jordan usa determinantes exclusivamente', correct:false},
+            {label:'C', text:'Son exactamente iguales sin diferencia', correct:false},
+            {label:'D', text:'Gauss-Jordan solo funciona en matrices 2x2', correct:false},
+          ]
+        },
+        { text: "¿Cuál es una aplicación práctica del método de eliminación?",
+          options: [
+            {label:'A', text:'Resolver sistemas de ecuaciones lineales en ingeniería', correct:true},
+            {label:'B', text:'Calcular series de tiempo sin datos', correct:false},
+            {label:'C', text:'Sustituir álgebra simbólica por numérica', correct:false},
+            {label:'D', text:'Crear tipografías', correct:false},
+          ]
+        },
+      ]
+    }
+  ];
+
+  // GAME LOGIC
+  (function(){
+    const levels = GAME_LEVELS;
+    let currentLevel = 0;
+    let currentQ = 0;
+    let score = 0;
+    let streak = 0;
+
+    const qText = document.getElementById('question-text');
+    const optionsWrap = document.getElementById('options-wrap');
+    const qIndex = document.getElementById('q-index');
+    const qTotal = document.getElementById('q-total');
+    const gameScore = document.getElementById('game-score');
+    const progressBar = document.getElementById('game-progress');
+    const levelBadge = document.getElementById('level-badge');
+    const levelsUl = document.getElementById('levels-ul');
+    const btnNext = document.getElementById('btn-next');
+    const btnRestart = document.getElementById('btn-restart');
+    const btnSkip = document.getElementById('btn-skip');
+    const levelResult = document.getElementById('level-result');
+
+    function renderLevelsList(){
+      levelsUl.innerHTML = '';
+      levels.forEach((lv, i) => {
+        const li = document.createElement('li');
+        li.textContent = lv.title;
+        if (i === currentLevel) li.classList.add('active');
+        const span = document.createElement('span');
+        span.style.fontSize = '0.85rem';
+        span.style.opacity = '0.9';
+        span.textContent = (i === currentLevel) ? 'En curso' : ('Nivel ' + (i+1));
+        li.appendChild(span);
+        li.addEventListener('click', ()=> {
+          currentLevel = i;
+          currentQ = 0;
+          streak = 0;
+          render();
+        });
+        levelsUl.appendChild(li);
+      });
+    }
+
+    function updateScoreDisplay(){ gameScore.textContent = 'Puntaje: ' + score; }
+
+    function updateProgress(){
+      const totalQuestions = levels.reduce((s,lv) => s + lv.questions.length, 0);
+      const completed = levels.slice(0,currentLevel).reduce((s,lv) => s + lv.questions.length, 0) + currentQ;
+      const pct = Math.round((completed / totalQuestions) * 100);
+      progressBar.style.width = pct + '%';
+    }
+
+    function render(){
+      if (currentLevel >= levels.length) {
+        qText.textContent = '¡Felicidades! Has completado todos los niveles 🎉';
+        optionsWrap.innerHTML = '';
+        btnNext.disabled = true;
+        levelBadge.textContent = 'Completado';
+        levelResult.textContent = 'Puntaje final: ' + score;
+        return;
+      }
+
+      const level = levels[currentLevel];
+      const question = level.questions[currentQ];
+
+      qText.textContent = question.text;
+      qIndex.textContent = (currentQ + 1);
+      qTotal.textContent = level.questions.length;
+      levelBadge.textContent = level.title;
+
+      // render options A-D
+      optionsWrap.innerHTML = '';
+      question.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.type = 'button';
+        btn.innerHTML = '<span class="opt-letter">' + opt.label + '</span>' + opt.text;
+        btn.dataset.correct = opt.correct ? 'true' : 'false';
+        btn.addEventListener('click', onOptionClick);
+        optionsWrap.appendChild(btn);
+      });
+
+      btnNext.disabled = true;
+      levelResult.textContent = '';
+      renderLevelsList();
+      updateScoreDisplay();
+      updateProgress();
+    }
+
+    function onOptionClick(e){
+      const btn = e.currentTarget;
+      const isCorrect = btn.dataset.correct === 'true';
+
+      // disable options
+      Array.from(optionsWrap.children).forEach(b => b.disabled = true);
+
+      if (isCorrect){
+        btn.classList.add('correct');
+        score += 10;
+        streak += 1;
+        if (streak > 0 && streak % 3 === 0) {
+          score += 10; // bonus every 3 corrects
+          levelResult.textContent = '🔥 Racha: ' + streak + ' — BONUS +10';
+        } else {
+          levelResult.textContent = '✅ Correcto';
+        }
+      } else {
+        btn.classList.add('wrong');
+        score -= 5;
+        if (score < 0) score = 0;
+        streak = 0;
+        levelResult.textContent = '❌ Incorrecto';
+      }
+
+      updateScoreDisplay();
+      btnNext.disabled = false;
+      updateProgress();
+    }
+
+    btnNext.addEventListener('click', ()=> {
+      const level = levels[currentLevel];
+      currentQ += 1;
+      if (currentQ >= level.questions.length){
+        // advance level
+        currentLevel += 1;
+        currentQ = 0;
+      }
+      btnNext.disabled = true;
+      streak = 0; // reset streak upon pressing next to avoid accidental chain across levels
+      render();
+    });
+
+    btnRestart.addEventListener('click', ()=> {
+      currentQ = 0;
+      streak = 0;
+      levelResult.textContent = 'Nivel reiniciado.';
+      render();
+    });
+
+    btnSkip.addEventListener('click', ()=> {
+      score -= 5; if (score < 0) score = 0;
+      currentQ += 1;
+      if (currentQ >= levels[currentLevel].questions.length){
+        currentLevel += 1; currentQ = 0;
+      }
+      updateScoreDisplay();
+      render();
+    });
+
+    // init
+    render();
+
+    // expose for debugging
+    window._ALGame = { levels, getState: ()=>({currentLevel, currentQ, score, streak}) };
+
+  })();
+  </script>
+
+</body>
+</html>
+
+
